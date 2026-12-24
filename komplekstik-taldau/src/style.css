@@ -1,0 +1,75 @@
+.katex{font-size:1.09em;letter-spacing:normal}
+.reader p,.callout,.card,.option .text,.task,.stack,.eq,.feedback{min-width:0;overflow-wrap:break-word}
+.eq,.formula,.eq .hole.open{overflow:auto;justify-content:safe center;padding-block:4px}
+.tile .formula{justify-content:start;color:var(--a2);font-size:1.07rem}
+.eq .katex,.formula .katex{flex-shrink:0;white-space:nowrap}
+.translation{color:var(--sub);margin-top:8px;font-size:.9rem}
+.translation summary{cursor:pointer}
+.translation p{padding-top:7px}
+.plane{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px;margin-top:1.4rem;padding:1rem;border:1px solid var(--line);border-radius:16px}
+.plane label,.plane input{display:block;width:100%;margin-top:8px;accent-color:var(--a)}
+.plane output{float:right;color:var(--a)}
+#coords{margin-top:1rem;font-variant-numeric:tabular-nums;color:var(--a2)}
+#plot{width:100%;max-height:290px}
+.hero .graph{mask-image:linear-gradient(to right,transparent,#000 25%)}
+.heroStats{flex-wrap:wrap}
+.hero h1{letter-spacing:-.035em}
+.scoreLine{flex-wrap:wrap}
+#printout{display:none}
+@media (max-width:960px){.hero .graph{width:49%}.heroStats{font-size:.89rem;gap:7px}}
+@media (max-width:800px){.hero .graph{right:-5%;width:54%}.hero .graph text:last-of-type{display:none}.heroStats{font-size:.87rem}}
+@media (max-width:650px){
+ .hero .graph{right:-12%;top:-13%;width:65%;height:100%;opacity:.7;mask-image:linear-gradient(to right,transparent 3%,#000 79%)}
+ .hero .graph text{display:none}
+ .plane{grid-template-columns:1fr;gap:5px}#plot{max-height:215px}
+ .eq{font-size:1rem}.katex{font-size:1.055em}
+ .heroStats{gap:6px;font-size:clamp(.78rem,3.4vw,.875rem)}
+ .tile .formula{min-height:32px}
+ .hero .row{flex-wrap:wrap}
+ .hero .btn{flex:1;padding-inline:8px;font-size:.87rem}
+ .hero .btn .ic{flex-shrink:0}
+ .option .text{overflow-x:auto}
+}
+@media (max-width:390px){.hero .btn .ic{display:none}}
+@media print{
+ body>*:not(#printout){display:none!important}
+ #printout{display:block}
+ html,body,#printout{background:white!important;color:black!important;margin:0;padding:0}
+ #printout article{break-after:page}
+ #printout article:last-child{break-after:auto}
+ #printout :is(h2,h3,p,.eq,.callout,.reader){color:black;font-size:11pt;line-height:1.4}
+ #printout h2{font-size:16pt;margin-bottom:10pt}
+ #printout h3{font-size:13pt;margin:11pt 0 4pt}
+ #printout .reader{padding:0;margin:0;border:none;break-inside:avoid}
+ #printout .callout{margin-top:10pt;padding:0}
+ #printout .eq{overflow:visible;margin:5pt}
+}
+
+.workgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.problemCard{display:flex;flex-direction:column;gap:16px;padding:21px;transition:border-color .2s,box-shadow .2s}
+.problemCard .eq{flex:1;align-content:center;margin:0;padding:10px 0;min-height:68px}
+.problemCard h3{font-size:1.03rem;line-height:1.4;letter-spacing:-.015em}
+.problemCard:hover{border-color:var(--a);box-shadow:var(--sh)}
+.answer .eq{color:inherit;margin-top:0}
+.citation{margin-top:1.2rem}
+.reader p,.qprompt,.callout p{overflow-x:auto}
+.paperPart.readend{padding-top:1.35rem;margin-top:16px}
+.paperPart .cueBox summary{margin-bottom:18px}
+.paperPart .reader+.reader{margin-top:17px;padding-top:17px}
+.paperPart .answer{padding:15px}
+.levels{flex-wrap:wrap}
+.heroStats a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1000px){.workgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ .workgrid{grid-template-columns:minmax(0,1fr);gap:13px}
+ .problemCard{padding:16px;gap:10px}
+ .levels .chooser{width:100%}
+ .levels .chooser a{font-size:.82rem;flex:1;padding:6px 2px}
+ nav a{font-size:clamp(.62rem,3vw,.78rem);min-width:0}
+}
+@media print{
+ #printout .cue b{background:white;color:black}
+ #printout .citation{color:black;font-size:9pt}
+ #printout .answer{break-inside:avoid}
+ #printout :is(.qprompt,.reader p,.callout p){overflow:visible}
+}
