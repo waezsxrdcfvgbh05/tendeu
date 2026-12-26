@@ -44,9 +44,11 @@ function fitMath(){
  for(const el of document.querySelectorAll('.formula,.eq,.eq .hole.open')){
   if(!el.clientWidth)continue;
   const k=el.querySelector(':scope > .katex');if(!k)continue;
-  k.style.fontSize='';
+  k.classList.remove('flow-math');k.style.fontSize='';
   const available=el.clientWidth-parseFloat(getComputedStyle(el).paddingLeft)*2;
-  if(k.scrollWidth>available)k.style.fontSize=Math.max(.72,parseFloat(getComputedStyle(k).fontSize)/parseFloat(getComputedStyle(el).fontSize)*available/k.scrollWidth*.98)+'em';
+  const natural=Math.max(k.scrollWidth,k.getBoundingClientRect().width);
+  if(natural>available)k.style.fontSize=Math.max(.72,parseFloat(getComputedStyle(k).fontSize)/parseFloat(getComputedStyle(el).fontSize)*available/natural*.97)+'em';
+  if(k.scrollWidth>available+2){k.style.fontSize='.88em';k.classList.add('flow-math')}
  }
 }
 window.addEventListener('resize',fitMath);
@@ -187,8 +189,9 @@ function home(){
  const resume=state.last&&TOPICS[state.last-1];
  return `<section class="hero">${graph()}<h1>Комплекстік<br>талдау</h1>
  <div class="heroStats">${TOPICS.length} сұрақ <i class="sep"></i> <a href="#problems">30 есеп</a> <i class="sep"></i> ${ALL.length} жаттығу</div>
- <div class="row">${link(resume?'Жалғастыру · №'+state.last:'Оқуды бастау','topic/'+(state.last||1),'btn','book')}
+ <div class="row">${link('Есептерді ашу','problems/1','btn','pencil')}
  ${btn(state.exam?'Билетке оралу':'Билет алу','random','ghost','ticket')}</div></section>
+ ${resume?link('Теорияны жалғастыру · №'+state.last,'topic/'+state.last,'textlink resumeTheory','book'):''}
  <section aria-label="Тақырыптар"><div class="heading"><h2>Тақырыптар</h2><div class="chooser">
  <button data-act="filter:all" aria-pressed="${filter==='all'}">Барлығы</button><button data-act="filter:pin" aria-pressed="${filter==='pin'}">${icon('mark')}Таңдаулы${state.pin.length?' · '+state.pin.length:''}</button></div></div>
  ${topics.length?`<div class="tiles">${topics.map(tile).join('')}</div>`:`<div class="card stack"><h3>Таңдаулы тақырып жоқ</h3><p>Қайталағың келген сұрақтың жанындағы бетбелгіні бас.</p>${btn('Барлық сұрақтар','filter:all','secondary')}</div>`}</section>`;
@@ -449,6 +452,11 @@ function action(key,el){
  const [a,v,b]=key.split(':'),n=+v;
  switch(a){
  case 'printwork':printWork();break;
+ case 'toanswer':{
+  const target=$('.worked + .answer');
+  if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:motionOK()?'smooth':'auto'})}
+  break
+ }
  case 'print':printAll();break;
  case 'theme':state.theme=state.theme==='light'?'dark':'light';applyTheme();save();break;
  case 'files':$('#files').hidden=!$('#files').hidden;$('#savebtn').setAttribute('aria-expanded',String(!$('#files').hidden));break;

@@ -73,3 +73,27 @@
  #printout .answer{break-inside:avoid}
  #printout :is(.qprompt,.reader p,.callout p){overflow:visible}
 }
+
+.eq .katex.flow-math,.formula .katex.flow-math{max-width:100%;white-space:normal;text-align:center}
+.flow-math .katex-html>.base{margin-block:4px}
+.resumeTheory{margin-top:1rem}
+.workbar{border-bottom:1px solid var(--line);margin-bottom:20px;padding-bottom:12px}
+.workbar .textlink{font-size:.92rem;min-height:32px}
+.worked .reader:last-child .cue b{color:var(--green);background:var(--info)}
+.approach .row{gap:8px;margin-bottom:5px}
+.checkpoint p,.firstHint p{margin-top:8px;line-height:1.7;color:var(--body)}
+.checkpoint summary{color:var(--a2);font-size:.97rem}
+.checkpoint details{padding-top:13px;margin-top:14px;border-top:1px solid var(--line)}
+.contour{margin:20px 0 0;display:grid;grid-template-columns:minmax(220px,45%) 1fr;border:1px solid var(--line);border-radius:14px;align-items:center;gap:18px;background:var(--bg);padding:16px}
+.contour svg{width:100%;max-height:250px}
+.contour figcaption{font-size:.94rem;line-height:1.55;min-width:0}
+.contour label{display:block;color:var(--a2);font-weight:700;margin-top:15px}
+.contour input{display:block;width:100%;height:28px;accent-color:var(--a);cursor:pointer;margin:2px 0}
+.contour output{float:right;font-variant-numeric:tabular-nums}
+.radiusNote{color:var(--a2);min-height:4.65em}
+@media(max-width:630px){
+ .contour{grid-template-columns:1fr;padding:13px;gap:12px}
+ .contour svg{max-height:216px}
+ .reader .cue{align-items:flex-start}
+}
+@media print{.contour{break-inside:avoid}.contour label{display:none}}

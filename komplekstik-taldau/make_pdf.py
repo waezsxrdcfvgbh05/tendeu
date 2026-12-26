@@ -2,9 +2,9 @@
 from build import problems, Path
 from tempfile import TemporaryDirectory
 import subprocess, shutil, os
-PRE=r'''\documentclass[12pt,a4paper]{article}
+PRE=r'''\documentclass[11pt,a4paper]{article}
 \usepackage[margin=18mm,top=16mm,bottom=15mm]{geometry}
-\usepackage{fontspec,amsmath,amssymb,xcolor,hyperref}
+\usepackage{fontspec,graphicx,amsmath,amssymb,xcolor,hyperref}
 \setmainfont{Noto Sans}
 \definecolor{Ink}{HTML}{182342}\definecolor{Blue}{HTML}{4240B6}
 \definecolor{Mint}{HTML}{E1F7F1}\definecolor{Teal}{HTML}{076457}
@@ -16,21 +16,34 @@ PRE=r'''\documentclass[12pt,a4paper]{article}
 \newcommand{\topline}[1]{\textcolor{Blue}{\textbf{Талдау}}\hspace{10pt}\textcolor{Slate}{Комплекстік талдау}\hfill{\small\color{Blue}#1}\par\vspace{5pt}{\color{Blue}\hrule height 1pt}\vspace{13pt}}
 \newcommand{\footline}[1]{\vfill{\color{Slate}\hrule}\vspace{6pt}{\color{Slate}\fontsize{8.4}{11}\selectfont М. Б. Тулегенова, У. К. Койлышов. Комплекс айнымалы функциялар теориясы және амалдық есептеу. 2017.\par\vspace{3pt}\textbf{#1}\hfill\thepage\par}}
 \newcommand{\expr}[1]{\par\vspace{5pt}{\centering\color{Blue}$\displaystyle #1$\par}}
+\newsavebox{\workbox}
+\newcommand{\renderwork}{\par\ifdim\dimexpr\ht\workbox+\dp\workbox\relax>0.915\textheight
+\makebox[\linewidth][c]{\resizebox*{!}{0.915\textheight}{\usebox{\workbox}}}\else\usebox{\workbox}\fi\par}
 \begin{document}\color{Ink}
 '''
 def full(p):
     n=p['id']
-    out=r'\pdfbookmark[1]{№'+str(n)+'. '+p['title']+'}{n'+str(n)+'}\n'
-    out+=r'\topline{'+str(1+(n>15))+'-деңгей    /    '+p['cite']+'}\n'
-    out+=r'{\fontsize{17}{22}\selectfont\bfseries №'+str(n)+'. '+p['title']+r'\par}\vspace{10pt}'+'\n'
-    out+=r'\band{Lilac}{'+p['prompt']+r'\expr{'+p['eq']+'}}\n'
-    if p['note']:
-        out+=r'\vspace{8pt}{\small\color{brown!80!black}\textbf{Ескерту.} '+p['note']+r'\par}'+'\n'
-    for i,s in enumerate(p['steps'],1):
-        out+=r'\vspace{13pt}{\color{Blue}\textbf{'+str(i)+'. '+s['title']+r'}}\par\vspace{3pt}'+s['p']+r'\par'+'\n'
-        for eq in s['eqs']:out+=r'\expr{'+eq+'}\n'
-    out+=r'\vspace{14pt}\band{Mint}{\color{Teal}\textbf{Жауабы}\hfill$\displaystyle '+p['answer']+r'$\hfill\mbox{}}'
-    return out+r'\footline{'+p['cite']+r'}\newpage'+'\n'
+    title='№'+str(n)+'. '+p['title']
+    out=r'\pdfbookmark[1]{'+title+'}{n'+str(n)+'}\n'
+    # Keep the final checks together with the longer calculations on page two.
+    cut=len(p['steps'])//2 + (n in (9,14,15,16,17,23,25))
+    for part,(start,end) in enumerate([(0,cut),(cut,len(p['steps']))],1):
+        out+=r'\begin{lrbox}{\workbox}\begin{minipage}{\linewidth}\raggedright'
+        out+=r'\topline{'+str(1+(n>15))+'-деңгей    /    '+('Есеп шарты' if part==1 else 'Шешімнің жалғасы')+'}\n'
+        out+=r'{\fontsize{16}{21}\selectfont\bfseries '+title+r'\par}\vspace{9pt}'+'\n'
+        if part==1:
+            out+=r'\band{Lilac}{'+p['prompt']+r'\expr{'+p['eq']+'}}\n'
+            if p['note']:
+                out+=r'\vspace{8pt}{\small\color{brown!80!black}\textbf{Ескерту.} '+p['note']+r'\par}'+'\n'
+            out+=r'\vspace{10pt}\textbf{\color{Blue}Неден бастаймыз?} '+p['idea']+r'\par'+'\n'
+        for i,s in enumerate(p['steps'][start:end],start+1):
+            out+=r'\vspace{11pt}{\color{Blue}\textbf{'+str(i)+'. '+s['title']+r'}}\par\vspace{3pt}'+s['p']+r'\par'+'\n'
+            for eq in s['eqs']:out+=r'\expr{'+eq+'}\n'
+        if part==2:
+            out+=r'\vspace{12pt}\band{Mint}{\color{Teal}\textbf{Жауабы}\expr{'+p['answer']+'}}\n'
+            out+=r'\vspace{11pt}\textbf{\color{Blue}Өзіңді тексер.} '+p['check']+r'\par\vspace{4pt}'+p['why']+r'\par'+'\n'
+        out+=r'\end{minipage}\end{lrbox}\renderwork\footline{'+p['cite']+r'}\newpage'+'\n'
+    return out
 def key(group):
     out=r'\topline{Жауаптар   /   №'+str(group[0]['id'])+'–'+str(group[-1]['id'])+'}\n'
     for p in group:
