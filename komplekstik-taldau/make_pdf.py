@@ -26,7 +26,7 @@ def full(p):
     title='№'+str(n)+'. '+p['title']
     out=r'\pdfbookmark[1]{'+title+'}{n'+str(n)+'}\n'
     # Keep the final checks together with the longer calculations on page two.
-    cut=len(p['steps'])//2 + (n in (9,14,15,16,17,23,25))
+    cut=len(p['steps'])//2 + (n in (4,9,15,16,17,23,25))
     for part,(start,end) in enumerate([(0,cut),(cut,len(p['steps']))],1):
         out+=r'\begin{lrbox}{\workbox}\begin{minipage}{\linewidth}\raggedright'
         out+=r'\topline{'+str(1+(n>15))+'-деңгей    /    '+('Есеп шарты' if part==1 else 'Шешімнің жалғасы')+'}\n'
