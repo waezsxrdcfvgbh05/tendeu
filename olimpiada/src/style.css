@@ -94,3 +94,38 @@
 
 .eq .katex.flow-math,.formula .katex.flow-math{max-width:100%;white-space:normal;text-align:center}
 .flow-math .katex-html>.base{margin-block:4px}
+
+.continueTheory{margin-top:14px}
+.problemCard{position:relative}
+.problemCard h3 a::after{content:"";position:absolute;inset:0;border-radius:var(--cr)}
+.problemCard .purple{font-weight:700}
+.studybar .chooser a[aria-current="page"]{box-shadow:inset 0 0 0 1.5px var(--a)}
+.hackLink,.hackPreview{display:flex;align-items:center;gap:8px}
+.hackLink{position:relative;z-index:1;font-weight:700;color:var(--a2);background:var(--as);border-radius:10px;min-height:40px;padding:8px 12px}
+.hackLink:hover,.hackPreview:hover{text-decoration:underline;text-underline-offset:3px}
+.hackPreview{gap:14px;line-height:1.5}
+.hackPreview b{display:block;font-size:.86rem}
+.hackPreview span:last-child{font-size:1.3rem;margin-left:auto}
+.hackHint h2{font-size:1.12rem;line-height:1.4;flex-wrap:nowrap;gap:10px}
+.hackHint p,.tryHint p,.tip p{margin-top:7px}
+.quickSteps{line-height:1.69;color:var(--body)}
+.quickStep{display:grid;grid-template-columns:31px minmax(0,1fr);gap:14px}
+.quickStep+.quickStep,.tip{border-top:1px solid var(--line);margin-top:19px;padding-top:19px}
+.quickStep .eq{margin-top:10px;margin-bottom:0}
+.quickStep .eq+.eq{margin-top:4px}
+.tip{font-size:.95rem}
+.tip b{color:var(--a)}
+@media(max-width:650px){
+ .quickStep{display:block}
+ .quickStep .num{float:left;width:25px;height:25px;margin:1px 9px 3px 0;font-size:.8rem}
+ .quickStep .eq{clear:both}
+ .problemFiles{gap:7px}
+ .problemFiles .btn{padding:7px 10px;font-size:.84rem}
+ .problemFiles .ic{display:none}
+ .hackHint h2{align-items:flex-start}
+ .hackHint .ic{margin-top:3px}
+}
+@media print{
+ #printout .quickSteps{padding:0;border:none}
+ #printout .quickStep,#printout .tip{break-inside:avoid}
+}

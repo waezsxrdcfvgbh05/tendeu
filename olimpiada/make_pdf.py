@@ -1,7 +1,7 @@
-"""Run python3 make_pdf.py to rebuild HTML and the two XeLaTeX handouts."""
+"""Rebuild HTML and all three XeLaTeX handouts, or just HTML and the A5 guide with --hacks."""
 from build import problems, Path
 from tempfile import TemporaryDirectory
-import subprocess, shutil, os
+import subprocess, shutil, os, argparse
 PRE=r'''\documentclass[11pt,a4paper]{article}
 \usepackage[margin=18mm,top=16mm,bottom=15mm]{geometry}
 \usepackage{fontspec,graphicx,amsmath,amssymb,xcolor,hyperref}
@@ -40,13 +40,49 @@ def key(group):
     for p in group:
         out+=r'\begin{minipage}{\linewidth}\textbf{\color{Blue}№'+str(p['id'])+r'}\quad{\small\textbf{'+p['title']+r'}}\hfill{\footnotesize\color{Slate}'+p['cite']+r'}\expr{'+p['answer']+r'}\end{minipage}\par\vspace{7pt}{\color{Lilac}\hrule height 1.5pt}\vfill'+'\n'
     return out+r'\footline{Олимпиадалық есептерді шешу   /   Жауаптар}\newpage'+'\n'
-for name,body in [('Olymp-30',''.join(map(full,problems))),('Olymp-answers',''.join(key(problems[i:i+10]) for i in range(0,30,10)))]:
+def shortcut(p):
+    n, h = p['id'], p['hack']
+    level = 1 if n <= 15 else 2
+    page = r'https://waezsxrdcfvgbh05.github.io/tendeu/olimpiada/\#problems/'+str(level)+'/'+str(n)
+    out = [
+        r'\pdfbookmark[1]{№'+str(n)+'. '+h['title']+'}{hack'+str(n)+'}',
+        r'\topline{'+str(level)+'-деңгей    /    '+p['cite']+'}',
+        r'\begin{lrbox}{\workbox}\begin{minipage}{\linewidth}\raggedright',
+        r'{\fontsize{15}{19}\selectfont\bfseries №'+str(n)+'. '+h['title']+r'\par}\vspace{9pt}',
+        r'\band{Lilac}{\raggedright '+p['prompt']+r'\expr{'+p['eq']+'}}',
+        r'\vspace{10pt}\textcolor{Blue}{\textbf{Идея.}} '+h['hint']+r'\par',
+    ]
+    for i,step in enumerate(h['parts'],1):
+        out.append(r'\vspace{9pt}\textcolor{Blue}{\textbf{'+str(i)+r'.}}\enspace '+step['p']+r'\par')
+        out.extend(r'\expr{'+eq+'}' for eq in step['eqs'])
+    out.extend([
+        r'\vspace{11pt}\band{Mint}{\raggedright\color{Teal}\textbf{Есте сақта.} '+h['tip']+'}',
+        r'\end{minipage}\end{lrbox}\renderwork',
+        r'\vfill{\color{Slate}\hrule}\vspace{6pt}{\small\href{'+page+r'}{\textbf{Толық шешімді ашу}}\hfill\color{Slate}\thepage\, /\, 30\par}\newpage'
+    ])
+    return '\n'.join(out)+'\n'
+
+def make(name,body,pre=PRE):
     with TemporaryDirectory() as tmp:
         file=Path(tmp,'print.tex')
-        file.write_text(PRE+body+r'\end{document}')
+        file.write_text(pre+body+r'\end{document}')
         for _ in range(2):
             r=subprocess.run(['xelatex','-halt-on-error','-interaction=batchmode','print.tex'],cwd=tmp,env=dict(os.environ,XDG_CACHE_HOME=tmp,TEXMFVAR=tmp),stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             log=Path(tmp,'print.log').read_text()
             if r.returncode:raise RuntimeError(log[-1400:])
         print(name,'\n'.join(x for x in log.splitlines() if 'Overfull' in x or 'Missing character' in x or 'Output written' in x))
         shutil.copyfile(Path(tmp,'print.pdf'),Path(name+'.pdf'))
+
+if __name__ == '__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--hacks', action='store_true', help='Rebuild only HTML and the A5 guide')
+    if not parser.parse_args().hacks:
+        make('Olymp-30',''.join(map(full,problems)))
+        make('Olymp-answers',''.join(key(problems[i:i+10]) for i in range(0,30,10)))
+    guide = (PRE.replace('11pt,a4paper','12pt,a5paper')
+                .replace('margin=18mm,top=16mm,bottom=15mm','margin=10mm')
+                .replace('Олимпиадалық есептерді шешу. 30 есеп','Олимпиада. 30 есепке арналған лайфхактар')
+                .replace('Олимпиадалық есептерді шешу','30 лайфхак')
+                .replace('linkcolor=Blue','linkcolor=Blue,urlcolor=Blue')
+                .replace('0.915','0.887'))
+    make('Olymp-hacks',''.join(map(shortcut,problems)),guide)

@@ -125,7 +125,7 @@ function initMenu(){
  }else window.addEventListener('resize',align);
  window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',align);
  $('#savebtn').innerHTML=icon('save');
- $('#files').innerHTML=`<button data-act="print">${icon('file')}15 теорияны басып шығару</button><button data-act="printwork">${icon("file")}30 есепті басып шығару</button>`+(location.protocol==='file:'?`<button data-act="local">${icon('phone')}Офлайн нұсқа ашық</button>`:`<a href="./index.html" download="Olimpiada.html">${icon('phone')}Офлайн нұсқа · HTML</a>`);
+ $('#files').innerHTML=`<button data-act="print">${icon('file')}15 теорияны басып шығару</button><button data-act="printwork">${icon("file")}30 есепті басып шығару</button><button data-act="printhacks">${icon("bulb")}30 лайфхакты басып шығару</button>`+(location.protocol==='file:'?`<button data-act="local">${icon('phone')}Офлайн нұсқа ашық</button>`:`<a href="./Olymp-hacks.pdf" download>${icon("save")}30 лайфхак · PDF</a><a href="./index.html" download="Olimpiada.html">${icon('phone')}Офлайн нұсқа · HTML</a>`);
 }
 function menu(){
  const current=screen==='topic'?'home':screen;
@@ -202,9 +202,10 @@ function home(){
  const resume=state.last&&TOPICS[state.last-1];
  return `<section class="hero">${graph()}<h1>Олимпиадалық<br>есептерді шешу</h1>
  <div class="heroStats">${TOPICS.length} сұрақ <i class="sep"></i> <a href="#problems">30 есеп</a> <i class="sep"></i> ${ALL.length} жаттығу</div>
- <div class="row">${link(resume?'Жалғастыру · №'+state.last:'Оқуды бастау','topic/'+(state.last||1),'btn','book')}
+ <div class="row">${link('30 лайфхак',hackLink(1),'btn','bulb')}
  ${link('Есептер','problems','btn ghost','file')}
  ${btn(state.exam?'Билетке оралу':'Билет алу','random','ghost','ticket')}</div></section>
+ ${resume?link('Теорияны жалғастыру · №'+state.last,'topic/'+state.last,'textlink continueTheory','book'):''}
  <section aria-label="Тақырыптар"><div class="heading"><h2>Тақырыптар</h2><div class="chooser">
  <button data-act="filter:all" aria-pressed="${filter==='all'}">Барлығы</button><button data-act="filter:pin" aria-pressed="${filter==='pin'}">${icon('mark')}Таңдаулы${state.pin.length?' · '+state.pin.length:''}</button></div></div>
  ${topics.length?`<div class="tiles">${topics.map(tile).join('')}</div>`:`<div class="card stack"><h3>Таңдаулы тақырып жоқ</h3><p>Қайталағың келген сұрақтың жанындағы бетбелгіні бас.</p>${btn('Барлық сұрақтар','filter:all','secondary')}</div>`}</section>`;
@@ -466,6 +467,7 @@ function action(key,el){
  switch(a){
  case 'jump':$('.answer')?.scrollIntoView({block:'center'});break;
  case 'printwork':printWork();break;
+ case 'printhacks':printWork(true);break;
  case 'print':printAll();break;
  case 'theme':state.theme=state.theme==='light'?'dark':'light';applyTheme();save();break;
  case 'files':$('#files').hidden=!$('#files').hidden;$('#savebtn').setAttribute('aria-expanded',String(!$('#files').hidden));break;

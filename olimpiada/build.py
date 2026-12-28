@@ -34,6 +34,19 @@ for i,chunk in enumerate(src('problems.kk').strip('#\n').split('\n#')):
     assert len(steps)>=5 and len(note)<=1
     problems.append(dict(id=i+1,title=title,cite=cite,prompt=prompt,eq=eq,answer=answer,note=''.join(note),steps=steps))
 assert len(problems)==30
+shortcuts=src('hacks.kk').strip('#\n').split('\n#')
+assert len(shortcuts)==len(problems)
+for p,chunk in zip(problems,shortcuts):
+    header,*lines=chunk.splitlines()
+    number,title,hint,tip=header.split('@')
+    assert int(number)==p['id'] and all((title,hint,tip))
+    parts=[]
+    for line in lines:
+        prose,*eqs=line.split('@')
+        assert prose and all(eqs) and prose.count('$')%2==0
+        parts.append(dict(p=prose,eqs=eqs))
+    assert 2<=len(parts)<=3 and hint.count('$')%2==tip.count('$')%2==0
+    p['hack']=dict(title=title,hint=hint,tip=tip,parts=parts)
 work='const PROBLEMS='+json.dumps(problems,ensure_ascii=False)+';\n'+src('work.js')+'\n'
 html=src('layout.html').replace('@@STYLE@@',src('style.css')).replace('@@DATA@@',data)+work+src('app.js')+'\n</script>\n</body></html>'
 assert '@@' not in src('app.js')
